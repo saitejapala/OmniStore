@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="OmniStore.API/OmniStore.API.csproj" />
+  <Project Path="OmniStore.Application/OmniStore.Application.csproj" Id="e243c0c3-eae7-437e-a173-db9e865c2350" />
+  <Project Path="OmniStore.Domain/OmniStore.Domain.csproj" />
+  <Project Path="OmniStore.Infrastructure/OmniStore.Infrastructure.csproj" Id="98ba4e50-bae0-4b57-9899-75dc50f47cb9" />
+</Solution>
