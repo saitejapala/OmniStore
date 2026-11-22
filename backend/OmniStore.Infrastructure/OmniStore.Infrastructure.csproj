@@ -10,4 +10,8 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\OmniStore.Domain\OmniStore.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
