@@ -1,0 +1,9 @@
+dotnet ef migrations add InitialCreate `
+  --project ..\OmniStore.Infrastructure\OmniStore.Infrastructure.csproj `
+  --startup-project .\OmniStore.API.csproj `
+  --output-dir Persistence\Migrations
+
+
+dotnet ef database update `
+  --project ..\OmniStore.Infrastructure\OmniStore.Infrastructure.csproj `
+  --startup-project .\OmniStore.API.csproj
