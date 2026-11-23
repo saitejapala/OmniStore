@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\OmniStore.Domain\OmniStore.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

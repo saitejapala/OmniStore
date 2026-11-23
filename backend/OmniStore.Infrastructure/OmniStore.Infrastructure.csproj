@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\OmniStore.Application\OmniStore.Application.csproj" />
     <ProjectReference Include="..\OmniStore.Domain\OmniStore.Domain.csproj" />
   </ItemGroup>
 
