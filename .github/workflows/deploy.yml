@@ -1,0 +1,78 @@
+name: Deploy Backend to OCI VM
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish .NET Backend
+        run: dotnet publish ./backend/OmniStore.API/OmniStore.API.csproj -c Release -o ./artifact/api
+
+      - name: Package backend artifact
+        run: |
+          cd artifact
+          zip -r ../app-${{ github.run_number }}.zip .
+
+      - name: Configure OCI CLI
+        env:
+          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_REGION: ${{ secrets.OCI_REGION }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.oci
+          printf "%s\n" "$OCI_PRIVATE_KEY" > ~/.oci/oci_api_key.pem
+          chmod 600 ~/.oci/oci_api_key.pem
+          cat <<EOF > ~/.oci/config
+          [DEFAULT]
+          user=$OCI_USER_OCID
+          fingerprint=$OCI_FINGERPRINT
+          tenancy=$OCI_TENANCY_OCID
+          region=$OCI_REGION
+          key_file=/home/runner/.oci/oci_api_key.pem
+          EOF
+          chmod 600 ~/.oci/config
+
+      - name: Upload artifact to OCI Object Storage
+        run: |
+          NAMESPACE=$(oci os ns get --query "data" --raw-output)
+          oci os object put \
+            --namespace-name "$NAMESPACE" \
+            --bucket-name "GitHubActions-object" \
+            --name "builds/app-${{ github.run_number }}.zip" \
+            --file "./app-${{ github.run_number }}.zip" \
+            --force
+
+      - name: Copy artifact to VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM_HOST_IP }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: "app-${{ github.run_number }}.zip"
+          target: "/home/ubuntu/temp"
+
+      - name: Extract and restart API service on VM
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST_IP }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            set -e
+            mkdir -p /home/ubuntu/temp /home/ubuntu/app/api
+            unzip -o /home/ubuntu/temp/app-${{ github.run_number }}.zip -d /home/ubuntu/app
+            rm -f /home/ubuntu/temp/app-${{ github.run_number }}.zip
+            sudo systemctl restart omnistore-api.service
+            sudo systemctl status omnistore-api.service --no-pager
