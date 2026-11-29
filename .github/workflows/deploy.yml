@@ -23,36 +23,43 @@ jobs:
           cd artifact
           zip -r ../app-${{ github.run_number }}.zip .
 
-      - name: Configure OCI CLI
-        env:
-          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
-          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
-          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
-          OCI_REGION: ${{ secrets.OCI_REGION }}
-          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
-        run: |
-          mkdir -p ~/.oci
-          printf "%s\n" "$OCI_PRIVATE_KEY" > ~/.oci/oci_api_key.pem
-          chmod 600 ~/.oci/oci_api_key.pem
-          cat <<EOF > ~/.oci/config
-          [DEFAULT]
-          user=$OCI_USER_OCID
-          fingerprint=$OCI_FINGERPRINT
-          tenancy=$OCI_TENANCY_OCID
-          region=$OCI_REGION
-          key_file=/home/runner/.oci/oci_api_key.pem
-          EOF
-          chmod 600 ~/.oci/config
+      # - name: Install OCI CLI
+      #   run: |
+      #     curl -L -O https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh
+      #     chmod +x install.sh
+      #     ./install.sh --accept-all-defaults
+      #     echo "$HOME/bin" >> $GITHUB_PATH
 
-      - name: Upload artifact to OCI Object Storage
-        run: |
-          NAMESPACE=$(oci os ns get --query "data" --raw-output)
-          oci os object put \
-            --namespace-name "$NAMESPACE" \
-            --bucket-name "GitHubActions-object" \
-            --name "builds/app-${{ github.run_number }}.zip" \
-            --file "./app-${{ github.run_number }}.zip" \
-            --force
+      # - name: Configure OCI CLI
+      #   env:
+      #     OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+      #     OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+      #     OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+      #     OCI_REGION: ${{ secrets.OCI_REGION }}
+      #     OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+      #   run: |
+      #     mkdir -p ~/.oci
+      #     printf "%s\n" "$OCI_PRIVATE_KEY" > ~/.oci/oci_api_key.pem
+      #     chmod 600 ~/.oci/oci_api_key.pem
+      #     cat <<EOF > ~/.oci/config
+      #     [DEFAULT]
+      #     user=$OCI_USER_OCID
+      #     fingerprint=$OCI_FINGERPRINT
+      #     tenancy=$OCI_TENANCY_OCID
+      #     region=$OCI_REGION
+      #     key_file=/home/runner/.oci/oci_api_key.pem
+      #     EOF
+      #     chmod 600 ~/.oci/config
+
+      # - name: Upload artifact to OCI Object Storage
+      #   run: |
+      #     NAMESPACE=$(oci os ns get --query "data" --raw-output)
+      #     oci os object put \
+      #       --namespace-name "$NAMESPACE" \
+      #       --bucket-name "GitHubActions-object" \
+      #       --name "builds/app-${{ github.run_number }}.zip" \
+      #       --file "./app-${{ github.run_number }}.zip" \
+      #       --force
 
       - name: Copy artifact to VM
         uses: appleboy/scp-action@v0.1.7

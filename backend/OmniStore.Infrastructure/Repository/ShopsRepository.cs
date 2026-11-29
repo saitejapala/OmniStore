@@ -14,6 +14,5 @@ namespace OmniStore.Infrastructure.Repository
         {
             this._dbContext = _dbContext;
         }
-    {
     }
 }
